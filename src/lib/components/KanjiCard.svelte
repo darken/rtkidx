@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { fade } from 'svelte/transition';
 	import type { KanjiEntry } from '../types';
+	import WordChip from './WordChip.svelte';
 
 	let {
 		character,
@@ -24,8 +25,8 @@
 	let linked = $derived(!study || revealed);
 
 	function handleCardClick(event: MouseEvent) {
-		// Links and the checkbox handle their own clicks
-		if (!study || (event.target as HTMLElement).closest('a, input')) {
+		// Links, the checkbox and the word chips handle their own clicks
+		if (!study || (event.target as HTMLElement).closest('a, input, button')) {
 			return;
 		}
 
@@ -78,8 +79,9 @@
 	{#if visibleField !== 0 || revealed}
 		<div class="components" in:fade={{ duration: 150 }}>{entry.components}</div>
 		<div class="words" lang="ja" in:fade={{ duration: 150 }}>
-			{#each entry.words as [word, reading]}
-				<span class="word" title={reading}>{word}</span>
+			<!-- Keyed by position: a word can repeat with a different reading (月 as つき and げつ) -->
+			{#each entry.words as [word, reading], i (i)}
+				<WordChip id="{character}:{i}" {word} {reading} />
 			{/each}
 		</div>
 	{/if}
@@ -151,14 +153,5 @@
 	}
 	.result .words {
 		margin-top: 2px;
-	}
-	.result .words .word {
-		display: inline-block;
-		font-size: 16px;
-		color: var(--pico-color);
-		background: var(--pico-card-sectioning-background-color);
-		padding: 0.05rem 0.25rem;
-		margin: 0 0.35rem 0.2rem 0;
-		border-radius: 8px;
 	}
 </style>

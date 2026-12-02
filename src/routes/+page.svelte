@@ -7,6 +7,7 @@
 	import { kanji } from '$lib/data/kanji';
 	import { filterKanji } from '$lib/search';
 	import KanjiCard from '$lib/components/KanjiCard.svelte';
+	import { closeWordPopup } from '$lib/wordPopup.svelte';
 
 	let studyMode = $state(false);
 	let search = $state('');
@@ -109,7 +110,27 @@
 	});
 
 	let filtered = $derived(filterKanji(entries, search));
+
+	// A reading popup belongs to the cards on screen, so close it when they change
+	$effect(() => {
+		void [search, kanjiVisibleField, kanjiShowAll];
+		closeWordPopup();
+	});
+
+	function closePopupOnOutsideClick(event: MouseEvent) {
+		if (!(event.target as HTMLElement).closest('[data-word-chip]')) {
+			closeWordPopup();
+		}
+	}
+
+	function closePopupOnEscape(event: KeyboardEvent) {
+		if (event.key === 'Escape') {
+			closeWordPopup();
+		}
+	}
 </script>
+
+<svelte:window onclick={closePopupOnOutsideClick} onkeydown={closePopupOnEscape} />
 
 <main class="container">
 	<nav>
