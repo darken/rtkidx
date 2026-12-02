@@ -217,8 +217,13 @@
 	}
 
 	.kanjiOutput {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
 		gap: 12px;
+	}
+	@media (max-width: 400px) {
+		.kanjiOutput {
+			grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+		}
 	}
 </style>

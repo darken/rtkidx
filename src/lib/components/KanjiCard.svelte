@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fade } from 'svelte/transition';
 	import type { KanjiEntry } from '../types';
 
 	let {
@@ -17,35 +18,66 @@
 		onToggle: () => void;
 	} = $props();
 
+	let study = $derived(visibleField !== -1);
 	let revealed = $derived(showAll || checked);
+	// While studying, the visible side is plain text until revealed, so tapping it reveals instead of navigating
+	let linked = $derived(!study || revealed);
+
+	function handleCardClick(event: MouseEvent) {
+		// Links and the checkbox handle their own clicks
+		if (!study || (event.target as HTMLElement).closest('a, input')) {
+			return;
+		}
+
+		onToggle();
+	}
 </script>
 
-<article class="result">
+<!-- The checkbox is the keyboard-accessible control; clicking the card is a pointer shortcut for it -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<article class="result" class:study class:revealed={study && checked} onclick={handleCardClick}>
+	{#if study}
+		<input
+			class="toggle"
+			type="checkbox"
+			{checked}
+			onchange={onToggle}
+			aria-label="Select {entry.kanji}"
+		/>
+	{/if}
 	<div class="row">
 		{#if visibleField !== 1 || revealed}
-			<a class="title" target="_blank" href="https://jisho.org/search/{character}%20%23kanji"
-				>{entry.kanji}</a
-			>
+			{#if linked}
+				<a
+					class="title"
+					lang="ja"
+					target="_blank"
+					href="https://jisho.org/search/{character}%20%23kanji"
+					in:fade={{ duration: 150 }}>{entry.kanji}</a
+				>
+			{:else}
+				<span class="title" lang="ja">{entry.kanji}</span>
+			{/if}
 		{/if}
 		<div class="column">
-			<div class="row">
-				<span class="num">{entry.id.toString().padStart(4, '0')}</span>
-				{#if visibleField !== -1}
-					<input type="checkbox" {checked} onchange={onToggle} aria-label="Select {entry.kanji}" />
-				{/if}
-			</div>
+			<span class="num">{entry.id.toString().padStart(4, '0')}</span>
 			{#if visibleField !== 0 || revealed}
-				<a class="keyword" target="_blank" href="https://wordnik.com/words/{entry.keyword}"
-					>{entry.keyword}</a
-				>
+				{#if linked}
+					<a
+						class="keyword"
+						target="_blank"
+						href="https://wordnik.com/words/{entry.keyword}"
+						in:fade={{ duration: 150 }}>{entry.keyword}</a
+					>
+				{:else}
+					<span class="keyword">{entry.keyword}</span>
+				{/if}
 			{/if}
 		</div>
 	</div>
 	{#if visibleField !== 0 || revealed}
-		<div class="components">{entry.components}</div>
-	{/if}
-	{#if visibleField !== 0 || revealed}
-		<div class="words">
+		<div class="components" in:fade={{ duration: 150 }}>{entry.components}</div>
+		<div class="words" lang="ja" in:fade={{ duration: 150 }}>
 			{#each entry.words as [word, reading]}
 				<span class="word" title={reading}>{word}</span>
 			{/each}
@@ -55,19 +87,28 @@
 
 <style>
 	.result {
-		display: block;
-		flex: 1em;
+		position: relative;
+		margin: 0;
 		padding: 12px;
-		margin-bottom: 18px;
 		border-radius: 8px;
 		word-wrap: break-word;
-		min-width: 9em;
+		min-width: 0;
+		transition: box-shadow 0.15s ease;
 	}
 
-	@media screen and (max-width: 387px) {
-		.result {
-			min-width: 6em;
-		}
+	.result.study {
+		cursor: pointer;
+		user-select: none;
+	}
+	.result.revealed {
+		box-shadow: 0 0 0 2px var(--pico-primary);
+	}
+
+	.result .toggle {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		margin: 0;
 	}
 
 	.result .row {
@@ -77,6 +118,11 @@
 	.result .column {
 		display: flex;
 		flex-direction: column;
+		min-width: 0;
+	}
+
+	[lang='ja'] {
+		font-family: 'Noto Sans JP', var(--pico-font-family-sans-serif);
 	}
 
 	.result .title {
@@ -95,6 +141,9 @@
 		font-weight: bold;
 		text-decoration: none;
 	}
+	span.keyword {
+		color: var(--pico-primary);
+	}
 	.result .components {
 		font-size: 14px;
 		color: var(--pico-muted-color);
@@ -111,8 +160,5 @@
 		padding: 0.05rem 0.25rem;
 		margin: 0 0.35rem 0.2rem 0;
 		border-radius: 8px;
-	}
-	.result .row input[type='checkbox'] {
-		margin-left: auto;
 	}
 </style>
