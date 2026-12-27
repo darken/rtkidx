@@ -78,7 +78,10 @@
 	});
 
 	function deleteSelected() {
-		search = [...search].filter((c) => !selected.has(c)).join('');
+		search = filtered
+			.filter(([char]) => !selected.has(char))
+			.map(([char]) => char)
+			.join('');
 		selected.clear();
 	}
 
@@ -109,7 +112,7 @@
 		}
 	});
 
-	let filtered = $derived(filterKanji(entries, search));
+	let filtered = $derived(filterKanji(entries, search, studyMode));
 
 	// A reading popup belongs to the cards on screen, so close it when they change
 	$effect(() => {

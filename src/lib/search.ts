@@ -10,7 +10,7 @@ export function isKanji(char: string) {
 	return /\p{Script=Han}/u.test(char) || char === '々';
 }
 
-export function filterKanji(entries: KanjiRow[], search: string): KanjiRow[] {
+export function filterKanji(entries: KanjiRow[], search: string, studyMode = false): KanjiRow[] {
 	const trimmed = search.trim();
 
 	// "12" matches exactly ID 12
@@ -31,7 +31,7 @@ export function filterKanji(entries: KanjiRow[], search: string): KanjiRow[] {
 	const q = normalize(search);
 
 	if (!q) {
-		return entries;
+		return studyMode ? [] : entries;
 	}
 
 	// Split "母親" -> ["母", "親"]

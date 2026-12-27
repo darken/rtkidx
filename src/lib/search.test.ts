@@ -10,6 +10,10 @@ describe('filterKanji', () => {
 		expect(filterKanji(entries, '')).toHaveLength(entries.length);
 	});
 
+	it('keeps an empty study batch empty', () => {
+		expect(filterKanji(entries, '', true)).toHaveLength(0);
+	});
+
 	it('matches a digits-only query to the exact ID', () => {
 		expect(ids('1')).toEqual([1]);
 		expect(ids('100')).toEqual([100]);
